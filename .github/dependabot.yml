@@ -83,6 +83,13 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/apps/restaurant-api"
+    # Keep routine updates on Python 3.12. Runtime migrations need app/image tests.
+    # Update-type ignores leave security updates and supported-line patches enabled.
+    ignore:
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -103,6 +110,11 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/apps/forge-yaml-workbench"
+    # Retain Node 24 LTS until CI and image builds validate a runtime migration.
+    ignore:
+      - dependency-name: "node"
+        update-types:
+          - "version-update:semver-major"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -178,6 +190,11 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/apps/forgeops-console"
+    # Retain Node 24 LTS; keep minor, patch, digest, and security updates enabled.
+    ignore:
+      - dependency-name: "node"
+        update-types:
+          - "version-update:semver-major"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -198,6 +215,12 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/apps/service-pulse"
+    # Keep Python 3.12 until source tests and container smoke tests move together.
+    ignore:
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
     schedule:
       interval: "weekly"
       day: "monday"
