@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-04 (repository checkpoint; no fresh cluster-health check)
+**Last updated:** 2026-12-09 (repository checkpoint; no fresh cluster-health check)
 
 **Current phase:** ForgeOps v1.0.0 supported baseline
 
@@ -42,6 +42,17 @@ Console preview or the deployed images. See the dated
 [Console](security/console-browser-dependencies-2026-11-04.md) and
 [Workbench](security/workbench-dependencies-2026-11-04.md) security records and
 the PR validation evidence.
+
+The November 5 dependency consolidation in
+[PR #197](https://github.com/wmstipes/The-Foundry-Initiative/pull/197) established
+the source baseline for the [December 9 queue review](security/dependency-queue-2026-12-09.md).
+That maintenance change repairs the shared browser `ws` audit failure, refreshes
+eleven compatible dependency/action proposals and retains Node 24/Python 3.12
+for routine Docker updates. The Python 3.15 migrations have explicit acceptance
+work in [issue #218](https://github.com/wmstipes/The-Foundry-Initiative/issues/218).
+The dated review separates local test results from hosted validation and the
+CodeQL missing-configuration investigation. No live deployment follows from
+these source updates; broader central logging remains the platform priority.
 
 October repository security hardening covers dependency-update gaps, publication
 source validation, version overwrite checks, and required-check policy. See the
