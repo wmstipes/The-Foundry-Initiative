@@ -197,13 +197,16 @@ class RepositorySecurityPolicyTests(unittest.TestCase):
                       '            test "$DEPENDENCY_RESULT" = success\n'
                       '          else\n', workflow)
 
-    def test_console_build_images_are_digest_pinned(self) -> None:
-        dockerfile = read_text(ROOT / "apps/forgeops-console/Dockerfile")
-        images = re.findall(r"(?m)^FROM (\S+)", dockerfile)
-        self.assertEqual(len(images), 3)
-        for image in images:
-            if image != "scratch":
-                self.assertRegex(image, r"@sha256:[0-9a-f]{64}$")
+    def test_all_application_base_images_are_digest_pinned(self) -> None:
+        dockerfiles = tuple(ROOT.glob("apps/**/Dockerfile"))
+        self.assertTrue(dockerfiles)
+        for path in dockerfiles:
+            images = re.findall(r"(?m)^FROM (\S+)", read_text(path))
+            self.assertTrue(images, path)
+            for image in images:
+                with self.subTest(dockerfile=str(path.relative_to(ROOT)), image=image):
+                    if image != "scratch":
+                        self.assertRegex(image, r"@sha256:[0-9a-f]{64}$")
 
     def test_github_release_is_verified_as_draft_before_publication(self) -> None:
         workflow = read_text(WORKFLOW_DIR / "forgeops-release.yml")

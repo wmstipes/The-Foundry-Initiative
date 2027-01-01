@@ -1,6 +1,12 @@
 name: Restaurant API Docker Build
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/restaurant-api/**"
+      - ".github/workflows/restaurant-api-docker.yml"
+
   push:
     branches:
       - main
@@ -49,11 +55,59 @@ jobs:
         run: |
           python -m pytest -q
 
+  validate-image:
+    name: Validate Restaurant container
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Smoke test pinned runtime on AMD64
+        working-directory: apps/restaurant-api
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="restaurant-api:smoke-${GITHUB_SHA}"
+          container="restaurant-api-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cleanup() {
+            docker logs "$container" 2>/dev/null || true
+            docker rm --force "$container" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker build --platform linux/amd64 --tag "$image" .
+          docker run --detach --name "$container" \
+            --publish 127.0.0.1:18000:8000 \
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+            --security-opt no-new-privileges:true --cap-drop ALL "$image"
+          ready=false
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:18000/health > /tmp/restaurant-health.json; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          python -c 'import json; assert json.load(open("/tmp/restaurant-health.json"))["status"] == "healthy"'
+          curl --fail --silent http://127.0.0.1:18000/ready | \
+            python -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ready"'
+      - name: Build AMD64 and ARM64 without publication
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/restaurant-api
+          file: apps/restaurant-api/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+
   build-and-push:
     name: Build and Push ARM64 Image
     timeout-minutes: 30
     runs-on: ubuntu-latest
-    needs: test
+    needs: [test, validate-image]
     if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     permissions:
       contents: read
