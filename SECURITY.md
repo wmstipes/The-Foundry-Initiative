@@ -14,7 +14,10 @@ The repository uses GitHub-hosted controls together with tracked policy:
 
 - Dependency graph, Dependabot alerts, security updates, grouped security
   updates, secret scanning, push protection, and private vulnerability
-  reporting are enabled.
+  reporting are the intended hosted baseline. Historical enablement records
+  do not establish current settings or alert counts. The January 1, 2027
+  review verified updater activity but could not independently read all
+  administrative controls; see the [current review](docs/security/review-2027-01-01.md).
 - Dependabot checks GitHub Actions, Python, Go modules, npm, and Docker dependencies on a
   weekly schedule. Security updates are separated from version-update groups.
   Version groups are patch-only except for the Console's `k8s.io/api`,
@@ -35,6 +38,12 @@ The repository uses GitHub-hosted controls together with tracked policy:
   repository and manifest validators, and dependency review. PRs require
   dependency-review success; only non-PR events may skip it. CodeQL must
   report no errors and no security alert at high severity or above.
+  A neutral result reporting missing configurations does not establish scan
+  coverage: require actual Actions, Go, JavaScript/TypeScript and Python
+  analyses for the current PR revision before merging.
+- Application Docker base images are pinned to reviewed multi-platform
+  digests. Dependabot retains tag context and checks for digest refreshes;
+  a digest identifies content but is not a vulnerability scan or signature.
 - New GitHub releases use immutable publication. The September 19, 2026
   `forgeops-v1.0.0` release predates that protection and remains mutable;
   its tag is protected, but its attached assets are a documented legacy

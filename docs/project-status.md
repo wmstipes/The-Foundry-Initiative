@@ -54,6 +54,14 @@ The dated review separates local test results from hosted validation and the
 CodeQL missing-configuration investigation. No live deployment follows from
 these source updates; broader central logging remains the platform priority.
 
+The [January 1 security remediation](security/review-2027-01-01.md) prepares a
+replacement for the twelve-PR queue: patched Console Vite and shared browser
+`ws`, compatible dependency updates, reviewed image digests and Restaurant PR
+container validation. Final hosted checks and actual four-language CodeQL
+coverage remain merge acceptance requirements; historical or neutral checks
+are not sufficient. The record also distinguishes unverified administrative
+controls from source-level evidence.
+
 October repository security hardening covers dependency-update gaps, publication
 source validation, version overwrite checks, and required-check policy. See the
 [review record](security/review-2026-10-01.md). Administrative access inventories,
